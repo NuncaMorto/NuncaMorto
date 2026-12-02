@@ -3,8 +3,8 @@
 ## Estatísticas
 
 <p align="center">
-  <img height="175" src="https://github-readme-stats.vercel.app/api?username=NuncaMorto&count_private=true&show_icons=true&locale=pt-br&title_color=FF7A00&icon_color=FF7A00&ring_color=FF7A00&text_color=E6EDF3&bg_color=0D1117&border_color=FF7A00&border_radius=12" alt="Estatísticas do GitHub de NuncaMorto" />
-  <img height="175" src="https://github-readme-stats.vercel.app/api/top-langs/?username=NuncaMorto&layout=compact&langs_count=6&locale=pt-br&title_color=FF7A00&text_color=E6EDF3&bg_color=0D1117&border_color=FF7A00&border_radius=12" alt="Linguagens mais usadas por NuncaMorto" />
+  <img height="175" src="./profile/stats.svg" alt="Estatísticas do GitHub de NuncaMorto" />
+  <img height="175" src="./profile/top-langs.svg" alt="Linguagens mais usadas por NuncaMorto" />
 </p>
 
 ## Stack
