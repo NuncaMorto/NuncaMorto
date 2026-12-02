@@ -38,6 +38,59 @@ jobs:
           token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
 
+      - name: Match top languages card height to stats card
+        run: |
+          node <<'EOF'
+          const fs = require("node:fs");
+
+          const statsSvg = fs.readFileSync("profile/stats.svg", "utf8");
+          let langsSvg = fs.readFileSync("profile/top-langs.svg", "utf8");
+
+          const statsHeightMatch = statsSvg.match(/<svg[\s\S]*?\bheight="(\d+)"/);
+          const langsSvgOpenMatch = langsSvg.match(/<svg[\s\S]*?>/);
+          if (!statsHeightMatch || !langsSvgOpenMatch) {
+            throw new Error("Could not parse SVG dimensions.");
+          }
+
+          const targetHeight = Number(statsHeightMatch[1]);
+          const openTag = langsSvgOpenMatch[0];
+          const langsHeightMatch = openTag.match(/\bheight="(\d+)"/);
+          const langsViewBoxMatch = openTag.match(/\bviewBox="0 0 (\d+) (\d+)"/);
+          if (!langsHeightMatch || !langsViewBoxMatch) {
+            throw new Error("Could not parse top-langs SVG height/viewBox.");
+          }
+
+          const currentHeight = Number(langsHeightMatch[1]);
+          const width = langsViewBoxMatch[1];
+
+          if (currentHeight < targetHeight) {
+            const delta = targetHeight - currentHeight;
+            const updatedOpenTag = openTag
+              .replace(/\bheight="\d+"/, `height="${targetHeight}"`)
+              .replace(/\bviewBox="0 0 \d+ \d+"/, `viewBox="0 0 ${width} ${targetHeight}"`);
+
+            langsSvg = langsSvg.replace(openTag, updatedOpenTag);
+
+            const wrapperRegex = /<g transform="translate\(0, 25\)">\r?\n(\s*)<g transform="translate\(0, 0\)">/;
+            if (wrapperRegex.test(langsSvg)) {
+              const topGap = 25 + Math.round(delta / 3);
+              const rowStep = 25 + Math.round(delta / 4);
+              langsSvg = langsSvg
+                .replace(
+                  wrapperRegex,
+                  `<g transform="translate(0, ${topGap})">\n$1<g transform="translate(0, 0)">`
+                )
+                .replaceAll('</g><g transform="translate(0, 25)">', `</g><g transform="translate(0, ${rowStep})">`)
+                .replaceAll('</g><g transform="translate(0, 50)">', `</g><g transform="translate(0, ${rowStep * 2})">`);
+            }
+
+            fs.writeFileSync("profile/top-langs.svg", langsSvg, "utf8");
+            console.log(`Adjusted top-langs.svg height from ${currentHeight} to ${targetHeight}.`);
+          } else {
+            console.log(`No height adjustment needed (top-langs=${currentHeight}, stats=${targetHeight}).`);
+          }
+          EOF
+
       - name: Commit and push updated SVGs
         run: |
           git config user.name "github-actions[bot]"

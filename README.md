@@ -4,6 +4,7 @@
 
 <p align="center">
   <img height="175" src="./profile/stats.svg" alt="Estatísticas do GitHub de NuncaMorto" />
+  &nbsp;&nbsp;
   <img height="175" src="./profile/top-langs.svg" alt="Linguagens mais usadas por NuncaMorto" />
 </p>
 
